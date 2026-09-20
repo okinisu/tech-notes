@@ -1,0 +1,42 @@
+---
+title: タグ検索
+description: 分野とタグを組み合わせて、参考資料や技術メモを探せます。
+---
+<header class="page-header">
+  <h1>タグ検索</h1>
+  <p class="lead">分野を横断して資料を探せます。複数のタグを選ぶと、すべてを含む資料を表示します。</p>
+</header>
+<noscript><p class="empty-state">絞り込みにはJavaScriptが必要です。以下にすべての資料を表示しています。</p></noscript>
+<div id="search-controls" hidden>
+  <label for="category-filter">大分類</label>
+  <select id="category-filter">
+    <option value="">すべての分野</option>
+    {% for category in site.data.categories %}<option value="{{ category.id | escape }}">{{ category.title | escape }}</option>{% endfor %}
+  </select>
+  <fieldset class="tag-filter">
+    <legend>タグを選択</legend>
+    <div id="tag-options" class="tags"></div>
+  </fieldset>
+  <div class="search-summary">
+    <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button id="clear-filters" type="button">条件をすべて解除</button>
+  </div>
+  <p id="active-filters"></p>
+</div>
+<section aria-labelledby="results-heading">
+  <h2 id="results-heading">資料一覧</h2>
+  <p id="no-results" class="empty-state" hidden>該当する資料はありません。タグを減らすか、大分類を「すべての分野」に変更してください。</p>
+  <ul id="search-results" class="note-list">
+    {% assign notes = site.notes | sort: 'title' %}
+    {% for note in notes %}
+    {% assign category = site.data.categories | where: 'id', note.category | first %}
+    <li data-category="{{ note.category | escape }}" data-tags="{{ note.tags | jsonify | escape }}">
+      <h3><a href="{{ note.url | relative_url }}">{{ note.title | escape }}</a></h3>
+      <p class="result-category">{{ category.title | escape }} · {% case note.kind %}{% when 'reference' %}参考資料{% when 'solution' %}問題の解法メモ{% else %}メモ{% endcase %}</p>
+      {% if note.description %}<p>{{ note.description | escape }}</p>{% endif %}
+      <p class="tags">{% for tag in note.tags %}<a href="{{ '/search/' | relative_url }}?tag={{ tag | url_encode }}">{{ tag | escape }}</a>{% endfor %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<script src="{{ '/assets/js/tag-search.js' | relative_url }}" defer></script>

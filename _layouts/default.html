@@ -16,6 +16,7 @@
           {% for category in site.data.categories %}
           <a href="{{ category.url | relative_url }}"{% if page.category == category.id %} class="active"{% endif %}{% if page.url == category.url %} aria-current="page"{% endif %}>{{ category.title | escape }}</a>
           {% endfor %}
+          <a href="{{ "/search/" | relative_url }}"{% if page.url == "/search/" %} class="active" aria-current="page"{% endif %}>タグ検索</a>
         </nav>
       </div>
     </header>
